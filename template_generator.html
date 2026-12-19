@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>제어공학 텀 프로젝트 - 개인화 도립 진자 제어기 템플릿 생성기</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --border: #d8e0ea;
+    --primary: #1565c0;
+    --primary-dark: #0d47a1;
+    --accent: #d84315;
+    --green: #2e7d32;
+    --teal: #00695c;
+    --text: #1f2937;
+    --muted: #526071;
+    --warn-bg: #fff8e1;
+    --warn-border: #fbc02d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 48px;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .header {
+    background: linear-gradient(135deg, #0d47a1, #1976d2);
+    color: #ffffff;
+    padding: 22px 26px;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(13, 71, 161, 0.18);
+    margin-bottom: 18px;
+  }
+  .header h1 {
+    margin: 0 0 6px;
+    font-size: 1.38rem;
+  }
+  .header p {
+    margin: 0;
+    font-size: 0.92rem;
+    opacity: 0.92;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+    color: var(--primary-dark);
+    border-bottom: 1px solid #edf1f7;
+    padding-bottom: 8px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+  @media (max-width: 720px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+  label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #334155;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 0.96rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus {
+    border-color: var(--primary);
+  }
+  .btn {
+    border: none;
+    border-radius: 7px;
+    padding: 10px 16px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    background: var(--primary);
+    transition: filter 0.15s, transform 0.05s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:active { transform: translateY(1px); }
+  .btn-zip { background: var(--accent); font-size: 0.96rem; padding: 11px 18px; }
+  .btn-dl { background: var(--green); }
+  .btn-copy { background: var(--teal); font-size: 0.84rem; padding: 7px 12px; }
+  .err-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    background: #ffebee;
+    border: 1px solid #ef9a9a;
+    color: #b71c1c;
+    font-size: 0.9rem;
+    display: none;
+  }
+  .ok-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    background: #e8f5e9;
+    border: 1px solid #a5d6a7;
+    color: #1b5e20;
+    font-size: 0.9rem;
+    display: none;
+  }
+  .notice {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 0.88rem;
+    color: #5d4037;
+    margin-top: 12px;
+  }
+  .param-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .param-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .param-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .param-val {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+  .dl-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .tab-btn {
+    background: #e2e8f0;
+    color: #334155;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 13px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+  }
+  pre {
+    margin: 0;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+    max-height: 430px;
+    font-family: Consolas, "D2Coding", "Courier New", monospace;
+    font-size: 0.83rem;
+    line-height: 1.45;
+  }
+  .hidden { display: none; }
+  .meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-block;
+    background: #e3f2fd;
+    color: var(--primary-dark);
+    border: 1px solid #90caf9;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-family: Consolas, monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>도립 진자 제어기 개인화 템플릿 자동 생성기 (CSIM-IP-V1)</h1>
+    <p>학번과 성명을 입력하면 본인 학번에 배정된 물리 파라미터와 검증 토큰이 포함된 3종 제어기 템플릿(.py)을 오프라인에서 즉시 생성합니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>1. 학생 정보 입력</h2>
+    <div class="form-grid">
+      <div>
+        <label for="studentId">학번 (숫자 5~12자리)</label>
+        <input type="text" id="studentId" placeholder="예: 20261001" autocomplete="off">
+      </div>
+      <div>
+        <label for="studentName">성명</label>
+        <input type="text" id="studentName" placeholder="예: 홍길동" autocomplete="off">
+      </div>
+      <div>
+        <button type="button" class="btn" id="btnGenerate">템플릿 3종 생성</button>
+      </div>
+    </div>
+    <div id="errBox" class="err-box"></div>
+    <div id="okBox" class="ok-box"></div>
+    <div class="notice">
+      <strong>안내:</strong> 학번과 성명을 입력하고 <strong>템플릿 3종 생성</strong>을 누르면 본인 배정 물리 파라미터(<em>M, m, b, l, I</em>)가 적용된 <strong>템플릿 3종과 채점 가이드(ZIP)</strong>가 즉시 다운로드됩니다.<br>
+      <strong>주의:</strong> 생성된 파일에서는 <strong><code>TODO</code>로 표시된 부분만 수정</strong>하세요. 상단 학생 정보·물리 파라미터 및 코어 클래스/함수는 절대 수정하지 마세요.
+    </div>
+  </div>
+
+  <div id="resultArea" class="hidden">
+    <div class="card">
+      <div class="meta-bar">
+        <h2 style="border-bottom:none; margin:0; padding:0;">2. 본인 배정 도립 진자 물리 파라미터</h2>
+        <div>
+          <span class="badge" id="badgeToken">PLANT_TOKEN: -</span>
+          <button type="button" class="btn btn-copy" id="btnCopyParams">파라미터 요약 복사</button>
+        </div>
+      </div>
+      <div class="param-grid" id="paramGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. 제어기 템플릿 파일 다운로드</h2>
+      <div class="dl-row">
+        <button type="button" class="btn btn-zip" id="btnDownloadZip">ZIP 일괄 다운로드 (템플릿 3종 + 채점 가이드)</button>
+        <button type="button" class="btn btn-dl" id="btnDlSS">1) state_space.py</button>
+        <button type="button" class="btn btn-dl" id="btnDlRL">2) root_locus.py</button>
+        <button type="button" class="btn btn-dl" id="btnDlFreq">3) freq_domain.py</button>
+        <button type="button" class="btn btn-dl" id="btnDlGuide">4) 채점 가이드 (.html)</button>
+      </div>
+      <p style="margin:10px 0 0; font-size:0.86rem; color:var(--muted);">
+        ZIP에는 템플릿 3종과 <strong>채점 가이드</strong>가 함께 들어 있습니다. 파일을 하나씩 받을 때도 채점 가이드(4번)를 같이 받아 두세요.
+        가이드에는 시나리오별 배점, 정착시간별 점수표, PASS/WARN/FAIL 기준, 막히는 코드, 제출 전 점검표가 들어 있습니다.
+      </p>
+      <p style="margin:10px 0 0; font-size:0.86rem; color:var(--muted);">
+        제출 파일명: <code id="fileNamesPreview"></code>
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>4. 생성된 템플릿 코드 미리보기</h2>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-key="ss">state_space.py</button>
+        <button type="button" class="tab-btn" data-key="rl">root_locus.py</button>
+        <button type="button" class="tab-btn" data-key="freq">freq_domain.py</button>
+      </div>
+      <pre id="codePreview"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PERSONALIZED_VERSION = "CSIM-IP-V1";
+  var INVALID_SIDS = { "": true, "미지정": true, "학번미기재": true, "로드오류": true, "미기재": true };
+
+  // Pure JS UTF-8 encoder (no external dependencies)
+  function utf8Bytes(str) {
+    if (typeof TextEncoder !== "undefined") {
+      return new TextEncoder().encode(str);
+    }
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 0x80) {
+        out.push(c);
+      } else if (c < 0x800) {
+        out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+        var c2 = str.charCodeAt(++i);
+        var cp = 0x10000 + (((c & 0x3ff) << 10) | (c2 & 0x3ff));
+        out.push(
+          0xf0 | (cp >> 18),
+          0x80 | ((cp >> 12) & 0x3f),
+          0x80 | ((cp >> 6) & 0x3f),
+          0x80 | (cp & 0x3f)
+        );
+      } else {
+        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      }
+    }
+    return new Uint8Array(out);
+  }
+
+  // Pure JS SHA-256 (works on file:// where crypto.subtle is unavailable)
+  var SHA256_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ]);
+
+  function rotr(x, n) {
+    return (x >>> n) | (x << (32 - n));
+  }
+
+  function sha256Bytes(msgBytes) {
+    var l = msgBytes.length;
+    var bitLenHi = Math.floor((l * 8) / 0x100000000);
+    var bitLenLo = (l * 8) >>> 0;
+    var totalLen = Math.ceil((l + 9) / 64) * 64;
+    var padded = new Uint8Array(totalLen);
+    padded.set(msgBytes, 0);
+    padded[l] = 0x80;
+    var dv = new DataView(padded.buffer);
+    dv.setUint32(totalLen - 8, bitLenHi, false);
+    dv.setUint32(totalLen - 4, bitLenLo, false);
+
+    var h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    var h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    var w = new Uint32Array(64);
+
+    for (var offset = 0; offset < totalLen; offset += 64) {
+      for (var i = 0; i < 16; i++) {
+        w[i] = dv.getUint32(offset + i * 4, false);
+      }
+      for (i = 16; i < 64; i++) {
+        var s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        var s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      var a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (i = 0; i < 64; i++) {
+        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        var ch = (e & f) ^ ((~e) & g);
+        var temp1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+
+    var out = new Uint8Array(32);
+    var outView = new DataView(out.buffer);
+    var hs = [h0, h1, h2, h3, h4, h5, h6, h7];
+    for (i = 0; i < 8; i++) {
+      outView.setUint32(i * 4, hs[i], false);
+    }
+    return out;
+  }
+
+  function bytesToHex(bytes) {
+    var s = "";
+    for (var i = 0; i < bytes.length; i++) {
+      var h = bytes[i].toString(16);
+      s += (h.length === 1 ? "0" : "") + h;
+    }
+    return s;
+  }
+
+  function personalizedParamsForStudent(studentId) {
+    var sid = String(studentId || "").trim();
+    if (INVALID_SIDS[sid]) {
+      return {
+        version: PERSONALIZED_VERSION,
+        personalized: false,
+        student_id: "",
+        token: "",
+        M: 0.5, m: 0.2, b: 0.1, l: 0.3, I: 0.006, dp: 0.002, g: 9.81
+      };
+    }
+    var digest = sha256Bytes(utf8Bytes(PERSONALIZED_VERSION + ":" + sid));
+    var dv = new DataView(digest.buffer);
+    var h0 = dv.getUint32(0, false) >>> 0;
+    var h1 = dv.getUint32(4, false) >>> 0;
+    var h2 = dv.getUint32(8, false) >>> 0;
+    var h3 = dv.getUint32(12, false) >>> 0;
+
+    var mCartInt = 42 + (h0 % 17);
+    var mPendInt = 170 + 5 * (h1 % 13);
+    var bInt = 8 + (h2 % 7);
+    var lInt = 260 + 5 * (h3 % 17);
+    var i1e5 = Math.floor((mPendInt * lInt * lInt + 15000) / 30000);
+    var token = bytesToHex(digest).slice(0, 12).toUpperCase();
+
+    return {
+      version: PERSONALIZED_VERSION,
+      personalized: true,
+      student_id: sid,
+      token: token,
+      M: mCartInt / 100.0,
+      m: mPendInt / 1000.0,
+      b: bInt / 100.0,
+      l: lInt / 1000.0,
+      I: i1e5 / 100000.0,
+      dp: 0.002,
+      g: 9.81
+    };
+  }
+
+  // CRC-32 & Store-mode ZIP builder (UTF-8 filenames via bit 11 flag 0x0800)
+  var CRC_TABLE = (function () {
+    var tbl = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) {
+        c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      tbl[n] = c >>> 0;
+    }
+    return tbl;
+  })();
+
+  function crc32(bytes) {
+    var c = 0xffffffff;
+    for (var i = 0; i < bytes.length; i++) {
+      c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    }
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function buildZip(entries) {
+    var localParts = [];
+    var centralParts = [];
+    var offset = 0;
+    var now = new Date();
+    var dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xffff;
+    var dosDate = (((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xffff;
+
+    for (var i = 0; i < entries.length; i++) {
+      var nameBytes = utf8Bytes(entries[i].name);
+      var dataBytes = utf8Bytes(entries[i].content);
+      var crc = crc32(dataBytes);
+      var sz = dataBytes.length;
+
+      var lfh = new Uint8Array(30 + nameBytes.length);
+      var lv = new DataView(lfh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+      lv.setUint16(8, 0, true);      // STORE
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, sz, true);
+      lv.setUint32(22, sz, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lfh.set(nameBytes, 30);
+
+      localParts.push(lfh, dataBytes);
+
+      var cdh = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(cdh.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, sz, true);
+      cv.setUint32(24, sz, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cdh.set(nameBytes, 46);
+
+      centralParts.push(cdh);
+      offset += lfh.length + sz;
+    }
+
+    var cdSize = 0;
+    for (i = 0; i < centralParts.length; i++) cdSize += centralParts[i].length;
+
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    var totalSize = offset + cdSize + eocd.length;
+    var zipBytes = new Uint8Array(totalSize);
+    var pos = 0;
+    for (i = 0; i < localParts.length; i++) {
+      zipBytes.set(localParts[i], pos);
+      pos += localParts[i].length;
+    }
+    for (i = 0; i < centralParts.length; i++) {
+      zipBytes.set(centralParts[i], pos);
+      pos += centralParts[i].length;
+    }
+    zipBytes.set(eocd, pos);
+    return zipBytes;
+  }
+
+  function pyStrLiteral(s) {
+    return '"' + String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+  }
+
+  function buildPlantHeaderLines(sid, sname, p) {
+    var Mstr = p.M.toFixed(2);
+    var mstr = p.m.toFixed(3);
+    var bstr = p.b.toFixed(2);
+    var lstr = p.l.toFixed(3);
+    var fullLstr = (2 * p.l).toFixed(3);
+    var Istr = p.I.toFixed(5);
+    return [
+      "# =====================================================================",
+      "# [1] 학생 인적 사항 및 개인화 플랜트 검증 정보 (자동 생성 - 임의 변경 금지)",
+      "# =====================================================================",
+      "STUDENT_ID = " + pyStrLiteral(sid),
+      "STUDENT_NAME = " + pyStrLiteral(sname),
+      "PLANT_TOKEN = " + pyStrLiteral(p.token),
+      "PLANT_PROFILE = {",
+      '    "version": ' + pyStrLiteral(p.version) + ",",
+      '    "student_id": ' + pyStrLiteral(sid) + ",",
+      '    "token": ' + pyStrLiteral(p.token) + ",",
+      '    "M": ' + Mstr + ",",
+      '    "m": ' + mstr + ",",
+      '    "b": ' + bstr + ",",
+      '    "l": ' + lstr + ",",
+      '    "I": ' + Istr + ",",
+      '    "dp": 0.002,',
+      '    "g": 9.81,',
+      "}",
+      "# [개인화 도립 진자 물리 파라미터 명세 - 위 PLANT_PROFILE 기준으로 직접 설계하세요]",
+      "#   - M  (카트 질량)              : " + Mstr + " kg",
+      "#   - m  (진자 질량)              : " + mstr + " kg",
+      "#   - b  (카트 마찰 계수)         : " + bstr + " N*s/m",
+      "#   - l  (회전축~질량중심 거리)   : " + lstr + " m  (막대 전체 길이 2l = " + fullLstr + " m)",
+      "#   - I  (진자 관성모멘트 ml^2/3) : " + Istr + " kg*m^2",
+      "#   - dp (진자 축 감쇠)           : 0.002 N*m*s/rad",
+      "#   - g  (중력가속도)             : 9.81 m/s^2"
+    ].join("\n");
+  }
+
+  function generateTemplates(sid, sname, p) {
+    var hdr = buildPlantHeaderLines(sid, sname, p);
+    var prefix = sid + "_" + sname + "_";
+
+    var ssCode = [
+      '"""',
+      '[제어공학 텀 프로젝트 개인화 템플릿 1] 상태변수 제어기 (극점 배치 전용)',
+      '- 제출 파일명: ' + prefix + 'state_space.py',
+      '- 주의: 본인의 개인화 물리 파라미터(PLANT_PROFILE)를 기준으로 손계산한',
+      '        선형화 행렬 A, B 및 희망 극점을 입력하세요.',
+      '"""',
+      '',
+      'import numpy as np',
+      '',
+      hdr,
+      'CONTROLLER_TYPE = "상태변수 제어기 (극점 배치)"',
+      '',
+      '',
+      '# =====================================================================',
+      '# [2] 상태공간 행렬 및 희망 폐루프 극점 입력란 (학생 작성 영역)',
+      '# =====================================================================',
+      'class StateSpaceDesignParams:',
+      '    """',
+      '    * 상태 벡터 정의: state = [x, x_dot, theta, theta_dot]^T',
+      '      - x         : 카트 수평 위치 (m), 우측(+)',
+      '      - x_dot     : 카트 수평 속도 (m/s)',
+      '      - theta     : 수직 상향 기준 시계방향(+) 진자 각도 (rad)',
+      '      - theta_dot : 진자 각속도 (rad/s)',
+      '    """',
+      '',
+      '    # TODO 1: 본인 배정 물리 파라미터(PLANT_PROFILE)를 보고 손계산으로 유도한',
+      '    #         선형화 상태공간 행렬 A (4x4) 와 B (4x1) 의 각 원소 수치를 입력하세요.',
+      '    A = np.array([',
+      '        [0.0, 0.0, 0.0, 0.0],',
+      '        [0.0, 0.0, 0.0, 0.0],',
+      '        [0.0, 0.0, 0.0, 0.0],',
+      '        [0.0, 0.0, 0.0, 0.0]',
+      '    ], dtype=float)',
+      '',
+      '    B = np.array([',
+      '        [0.0],',
+      '        [0.0],',
+      '        [0.0],',
+      '        [0.0]',
+      '    ], dtype=float)',
+      '',
+      '    # TODO 2: 설계 사양(정착시간, 감쇠비)을 만족하는 희망 폐루프 극점 4개를 입력하세요.',
+      "    #         (복소수 입력 시 파이썬 허수 단위 'j' 사용, 예: -a + bj)",
+      '    desired_poles = [',
+      '        None,   # 극점 s1 입력',
+      '        None,   # 극점 s2 입력',
+      '        None,   # 극점 s3 입력',
+      '        None    # 극점 s4 입력',
+      '    ]',
+      '',
+      '',
+      '# =====================================================================',
+      '# [3] 아커만 공식 및 시뮬레이터 연동 코어 (수정 금지)',
+      '# =====================================================================',
+      'def ackermann_pole_placement(A, B, poles):',
+      '    if any(p is None for p in poles) or len(poles) != 4:',
+      '        raise ValueError(',
+      '            "[미입력 오류] StateSpaceDesignParams의 desired_poles에 4개의 희망 극점을 모두 입력하세요."',
+      '        )',
+      '    if np.allclose(A, 0.0) or np.allclose(B, 0.0):',
+      '        raise ValueError(',
+      '            "[미입력 오류] StateSpaceDesignParams의 상태공간 행렬 A와 B의 원소를 계산하여 입력하세요."',
+      '        )',
+      '',
+      '    n = A.shape[0]',
+      '    cols = [B]',
+      '    for _ in range(1, n):',
+      '        cols.append(A @ cols[-1])',
+      '    C_mat = np.hstack(cols)',
+      '    if np.linalg.matrix_rank(C_mat) < n:',
+      '        raise ValueError(',
+      '            "입력한 행렬 A, B로 계산된 가제어성 행렬의 Rank가 4 미만입니다. 행렬 유도 수식을 다시 확인하세요."',
+      '        )',
+      '',
+      '    poly_coeffs = np.real(np.poly(poles))',
+      '    phi_A = np.zeros_like(A, dtype=float)',
+      '    for coeff in poly_coeffs:',
+      '        phi_A = phi_A @ A + coeff * np.eye(n)',
+      '',
+      '    e_n = np.zeros((1, n))',
+      '    e_n[0, -1] = 1.0',
+      '    K = e_n @ np.linalg.inv(C_mat) @ phi_A',
+      '    return K.flatten()',
+      '',
+      '',
+      'class StudentController:',
+      '    def __init__(self):',
+      '        p = StateSpaceDesignParams()',
+      '        self.K = ackermann_pole_placement(p.A, p.B, p.desired_poles)',
+      '',
+      '    def reset(self):',
+      '        pass',
+      '',
+      '    def compute_control(self, t, state, x_ref, dt):',
+      '        x, x_dot, theta, theta_dot = state',
+      '        err_vec = np.array([x - x_ref, x_dot, theta, theta_dot], dtype=float)',
+      '        u = float(-np.dot(self.K, err_vec))',
+      '        return np.clip(u, -20.0, 20.0)'
+    ].join("\n");
+
+    var tustinCore = [
+      'class TustinDiscreteFilter:',
+      '    def __init__(self, b_poly, a_poly, dt=0.01):',
+      '        b = np.asarray(b_poly, dtype=float).flatten()',
+      '        a = np.asarray(a_poly, dtype=float).flatten()',
+      '        if a[0] == 0:',
+      '            raise ValueError("분모 최고차항 계수는 0이 될 수 없습니다.")',
+      '        b = b / a[0]',
+      '        a = a / a[0]',
+      '        self.b_norm = b',
+      '        self.a_norm = a',
+      '        self.n = len(a) - 1',
+      '',
+      '        b_pad = np.zeros(self.n + 1)',
+      '        b_pad[self.n + 1 - len(b):] = b',
+      '',
+      '        self.Dc = b_pad[0]',
+      '        if self.n > 0:',
+      '            self.Ac = np.zeros((self.n, self.n))',
+      '            self.Ac[0, :] = -a[1:]',
+      '            if self.n > 1:',
+      '                self.Ac[1:, :-1] = np.eye(self.n - 1)',
+      '            self.Bc = np.zeros((self.n, 1))',
+      '            self.Bc[0, 0] = 1.0',
+      '            self.Cc = (b_pad[1:] - a[1:] * self.Dc).reshape(1, -1)',
+      '        else:',
+      '            self.Ac = np.zeros((0, 0))',
+      '            self.Bc = np.zeros((0, 1))',
+      '            self.Cc = np.zeros((1, 0))',
+      '',
+      '        self.dt = dt',
+      '        self._update_discrete_matrices(dt)',
+      '        self.reset()',
+      '',
+      '    def _update_discrete_matrices(self, dt):',
+      '        self.dt = dt',
+      '        if self.n > 0:',
+      '            I = np.eye(self.n)',
+      '            M = np.linalg.inv(I - 0.5 * dt * self.Ac)',
+      '            self.Ad = M @ (I + 0.5 * dt * self.Ac)',
+      '            self.Bd = 0.5 * dt * (M @ self.Bc)',
+      '        else:',
+      '            self.Ad = np.zeros((0, 0))',
+      '            self.Bd = np.zeros((0, 1))',
+      '',
+      '    def reset(self):',
+      '        self.x_state = np.zeros((self.n, 1))',
+      '        self.u_prev = 0.0',
+      '        self.initialized = False',
+      '',
+      '    def step(self, u_in, dt):',
+      '        if abs(dt - self.dt) > 1e-6:',
+      '            self._update_discrete_matrices(dt)',
+      '        u_val = float(u_in)',
+      '        if not self.initialized:',
+      '            self.u_prev = u_val',
+      '            self.initialized = True',
+      '',
+      '        if self.n > 0:',
+      '            self.x_state = self.Ad @ self.x_state + self.Bd * (u_val + self.u_prev)',
+      '            y_out = float((self.Cc @ self.x_state)[0, 0] + self.Dc * u_val)',
+      '        else:',
+      '            y_out = float(self.Dc * u_val)',
+      '',
+      '        self.u_prev = u_val',
+      '        return y_out'
+    ].join("\n");
+
+    var rlCode = [
+      '"""',
+      '[제어공학 텀 프로젝트 개인화 템플릿 2] 근궤적 제어기 (이중 루프 진상 보상기)',
+      '- 제출 파일명: ' + prefix + 'root_locus.py',
+      '- 주의: 본인의 개인화 물리 파라미터(PLANT_PROFILE)를 기준으로 근궤적법으로',
+      '        설계한 영점, 극점, 이득 수치를 입력하세요.',
+      '"""',
+      '',
+      'import numpy as np',
+      '',
+      hdr,
+      'CONTROLLER_TYPE = "근궤적법 이중 루프 보상기"',
+      '',
+      '',
+      '# =====================================================================',
+      '# [2] 근궤적법 보상기 설계 파라미터 입력란 (학생 작성 영역)',
+      '# =====================================================================',
+      'class RootLocusDesignParams:',
+      '    """',
+      '    * 보상기 전달함수 구조:',
+      '        C_theta(s) = K_theta * (s + z_theta) / (s + p_theta)',
+      '        C_x(s)     = K_x     * (s + z_x)     / (s + p_x)',
+      '      (리스트 내부의 None을 지우고 계산한 양수 실수값을 입력하세요.)',
+      '    """',
+      '',
+      '    # TODO 1: 내부 루프(진자 각도 안정화) 보상기 C_theta(s) 파라미터 입력',
+      '    z_theta = [None]      # 보상기 영점 크기 z_theta 입력 (s = -z_theta)',
+      '    p_theta = [None]      # 보상기 극점 크기 p_theta 입력 (s = -p_theta)',
+      '    K_theta = None        # 내부 루프 이득 K_theta 입력',
+      '',
+      '    # TODO 2: 외부 루프(카트 위치 추종) 보상기 C_x(s) 파라미터 입력',
+      '    z_x = [None]          # 보상기 영점 크기 z_x 입력 (s = -z_x)',
+      '    p_x = [None]          # 보상기 극점 크기 p_x 입력 (s = -p_x)',
+      '    K_x = None            # 외부 루프 이득 K_x 입력',
+      '',
+      '',
+      '# =====================================================================',
+      '# [3] 전달함수 변환 및 Tustin 이산화 코어 (수정 금지)',
+      '# =====================================================================',
+      'def zpk_to_ba(zeros_pos, poles_pos, gain):',
+      '    if gain is None or any(z is None for z in zeros_pos) or any(p is None for p in poles_pos):',
+      '        raise ValueError(',
+      '            "[미입력 오류] RootLocusDesignParams의 모든 영점(z), 극점(p), 이득(K)에 설계 수치를 입력하세요."',
+      '        )',
+      '    b_poly = np.poly([-float(z) for z in zeros_pos]) * float(gain)',
+      '    a_poly = np.poly([-float(p) for p in poles_pos])',
+      '    return b_poly, a_poly',
+      '',
+      '',
+      tustinCore,
+      '',
+      '',
+      'class StudentController:',
+      '    def __init__(self):',
+      '        p = RootLocusDesignParams()',
+      '        b_th, a_th = zpk_to_ba(p.z_theta, p.p_theta, p.K_theta)',
+      '        b_x, a_x = zpk_to_ba(p.z_x, p.p_x, p.K_x)',
+      '        self.filter_theta = TustinDiscreteFilter(b_th, a_th, dt=0.01)',
+      '        self.filter_x = TustinDiscreteFilter(b_x, a_x, dt=0.01)',
+      '',
+      '    def reset(self):',
+      '        self.filter_theta.reset()',
+      '        self.filter_x.reset()',
+      '',
+      '    def compute_control(self, t, state, x_ref, dt):',
+      '        x, x_dot, theta, theta_dot = state',
+      '        e_x = x - x_ref',
+      '        u_theta = self.filter_theta.step(theta, dt)',
+      '        u_x = self.filter_x.step(e_x, dt)',
+      '        return float(np.clip(u_theta + u_x, -20.0, 20.0))'
+    ].join("\n");
+
+    var freqCode = [
+      '"""',
+      '[제어공학 텀 프로젝트 개인화 템플릿 3] 주파수 응답 제어기 (보드 선도 기반)',
+      '- 제출 파일명: ' + prefix + 'freq_domain.py',
+      '- 주의: 본인의 개인화 물리 파라미터(PLANT_PROFILE)를 기준으로 보드 선도로',
+      '        설계한 수치를 입력하세요.',
+      '"""',
+      '',
+      'import numpy as np',
+      '',
+      hdr,
+      'CONTROLLER_TYPE = "주파수 응답법 보드 선도 진상 보상기"',
+      '',
+      '',
+      '# =====================================================================',
+      '# [2] 보드 선도 기반 진상 보상기 파라미터 입력란 (학생 작성 영역)',
+      '# =====================================================================',
+      'class FrequencyDesignParams:',
+      '    """',
+      '    * 표준 위상 진상 보상기 전달함수:',
+      '        C(s) = K_dc * (1 + T * s) / (1 + alpha * T * s),  (0 < alpha < 1)',
+      '      - alpha = (1 - sin(phi_max)) / (1 + sin(phi_max))',
+      '      - T     = 1 / (w_m * sqrt(alpha))',
+      '    """',
+      '',
+      '    # TODO 1: 내부 루프(진자 각도 안정화) 보상기 C_theta(jw) 설계 파라미터 입력',
+      '    phi_max_theta_deg = None   # 최대 위상 앞섬각 phi_max (단위: deg)',
+      '    w_m_theta = None           # 최대 위상 앞섬 중심 주파수 w_m (단위: rad/s)',
+      '    K_dc_theta = None          # 내부 루프 저주파(DC) 이득 K_dc',
+      '',
+      '    # TODO 2: 외부 루프(카트 위치 추종) 보상기 C_x(jw) 설계 파라미터 입력',
+      '    phi_max_x_deg = None       # 외부 루프 최대 위상 앞섬각 (단위: deg)',
+      '    w_m_x = None               # 외부 루프 중심 주파수 (단위: rad/s)',
+      '    K_dc_x = None              # 외부 루프 저주파(DC) 이득 K_dc',
+      '',
+      '',
+      '# =====================================================================',
+      '# [3] 진상 보상기 계수 산출 및 Tustin 이산화 코어 (수정 금지)',
+      '# =====================================================================',
+      'def compute_lead_tf_coeffs(phi_max_deg, w_m, K_dc):',
+      '    if phi_max_deg is None or w_m is None or K_dc is None:',
+      '        raise ValueError(',
+      '            "[미입력 오류] FrequencyDesignParams의 phi_max_deg, w_m, K_dc에 설계 수치를 모두 입력하세요."',
+      '        )',
+      '    if not (0.0 < float(phi_max_deg) < 90.0):',
+      '        raise ValueError("최대 위상 앞섬각 phi_max_deg는 0°보다 크고 90°보다 작아야 합니다.")',
+      '    if float(w_m) <= 0.0:',
+      '        raise ValueError("중심 주파수 w_m은 양수여야 합니다.")',
+      '',
+      '    phi_rad = np.deg2rad(float(phi_max_deg))',
+      '    sin_phi = np.sin(phi_rad)',
+      '    alpha = (1.0 - sin_phi) / (1.0 + sin_phi)',
+      '    T = 1.0 / (float(w_m) * np.sqrt(alpha))',
+      '',
+      '    b_poly = np.array([float(K_dc) * T, float(K_dc)], dtype=float)',
+      '    a_poly = np.array([alpha * T, 1.0], dtype=float)',
+      '    return b_poly, a_poly, alpha, T',
+      '',
+      '',
+      tustinCore,
+      '',
+      '',
+      'class StudentController:',
+      '    def __init__(self):',
+      '        fp = FrequencyDesignParams()',
+      '        b_th, a_th, _, _ = compute_lead_tf_coeffs(fp.phi_max_theta_deg, fp.w_m_theta, fp.K_dc_theta)',
+      '        b_x, a_x, _, _ = compute_lead_tf_coeffs(fp.phi_max_x_deg, fp.w_m_x, fp.K_dc_x)',
+      '',
+      '        self.filter_theta = TustinDiscreteFilter(b_th, a_th, dt=0.01)',
+      '        self.filter_x = TustinDiscreteFilter(b_x, a_x, dt=0.01)',
+      '',
+      '    def reset(self):',
+      '        self.filter_theta.reset()',
+      '        self.filter_x.reset()',
+      '',
+      '    def compute_control(self, t, state, x_ref, dt):',
+      '        x, x_dot, theta, theta_dot = state',
+      '        e_x = x - x_ref',
+      '        u_theta = self.filter_theta.step(theta, dt)',
+      '        u_x = self.filter_x.step(e_x, dt)',
+      '        return float(np.clip(u_theta + u_x, -20.0, 20.0))'
+    ].join("\n");
+
+    var files = {
+      ss: { name: prefix + "state_space.py", content: ssCode },
+      rl: { name: prefix + "root_locus.py", content: rlCode },
+      freq: { name: prefix + "freq_domain.py", content: freqCode }
+    };
+    files.guide = { name: GUIDE_FILE_NAME, content: buildGuide(sid, sname, p, files) };
+    return files;
+  }
+
+  // 학생용 채점 가이드. 원문은 tools/student_grading_guide.html 이고,
+  // 아래 자리는 python tools/embed_grading_guide.py 가 채웁니다 (직접 고치지 마세요).
+  var GUIDE_FILE_NAME = "채점가이드_도립진자제어기.html";
+  var GUIDE_SOURCE = /*GUIDE_BEGIN*/"\u003c!DOCTYPE html>\n\u003chtml lang=\"ko\">\n\u003chead>\n\u003cmeta charset=\"UTF-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003ctitle>도립 진자 제어기 채점 가이드 - {{SID}} {{SNAME}}\u003c/title>\n\u003cstyle>\n  body { font-family: 'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif; max-width: 900px; margin: 24px auto; padding: 0 18px; color: #1e293b; line-height: 1.65; }\n  h1 { font-size: 1.5rem; border-bottom: 3px solid #0d47a1; padding-bottom: 8px; }\n  h2 { font-size: 1.2rem; color: #0d47a1; margin-top: 34px; border-left: 5px solid #0d47a1; padding-left: 10px; }\n  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 0.93rem; }\n  th, td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; vertical-align: top; }\n  th { background: #e3f2fd; }\n  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }\n  .box { background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 10px 14px; margin: 12px 0; }\n  .warn { background: #ffebee; border-color: #ef9a9a; }\n  .ok { background: #e8f5e9; border-color: #a5d6a7; }\n  .small { font-size: 0.85rem; color: #64748b; }\n  @media print { body { margin: 0; } }\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003ch1>도립 진자 제어기 채점 가이드\u003c/h1>\n\u003cp>\u003cstrong>{{SID}} {{SNAME}}\u003c/strong> 학생용 · 제어기 3종(상태변수 · 근궤적 · 주파수 응답)을 어떻게 채점하는지 정리했습니다.\u003cbr>\n\u003cspan class=\"small\">이 문서는 채점 프로그램(Control Simulator 4.0)의 실제 기준에서 만든 것입니다. 교수자가 기준을 바꾸면 달라질 수 있으니, 공지가 있으면 공지를 따르세요.\u003c/span>\u003c/p>\n\n\n\u003cdiv class=\"box warn\">\n\u003cstrong>⚠️ 필독: 템플릿 파일에서 \u003ccode>TODO\u003c/code>로 표시된 부분만 수정하세요!\u003c/strong>\n\u003cul style=\"margin:6px 0 0; padding-left:20px;\">\n\u003cli>학생이 코드를 수정해야 하는 곳은 각 파일 안의 \u003cstrong>\u003ccode># TODO 1\u003c/code>, \u003ccode># TODO 2\u003c/code> 입력란뿐\u003c/strong>입니다.\u003c/li>\n\u003cli>\u003cstrong>\u003ccode>TODO\u003c/code>가 아닌 나머지 모든 코드\u003c/strong>(파일 상단의 학생 정보·물리 파라미터, 클래스·함수 이름, 아커만 공식·Tustin 필터 등 코어 코드, \u003ccode>StudentController\u003c/code> 메서드)는 \u003cstrong>절대 수정하거나 삭제하지 마세요\u003c/strong>.\u003c/li>\n\u003cli>\u003ccode>TODO\u003c/code> 외의 영역을 임의로 고치면 채점 중 \u003cstrong>ERROR\u003c/strong>가 나거나 검증에 실패해 감점·0점 처리될 수 있습니다.\u003c/li>\n\u003c/ul>\n\u003c/div>\n\n\u003ch2>1. 제출할 것\u003c/h2>\n\u003ctable>\n\u003ctr>\u003cth>파일\u003c/th>\u003cth>설명\u003c/th>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>{{FILE_SS}}\u003c/code>\u003c/td>\u003ctd>상태변수 제어기 (극점 배치)\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>{{FILE_RL}}\u003c/code>\u003c/td>\u003ctd>근궤적법 이중 루프 보상기\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>{{FILE_FREQ}}\u003c/code>\u003c/td>\u003ctd>주파수 응답법 보드 선도 진상 보상기\u003c/td>\u003c/tr>\n\u003c/table>\n\u003cul>\n\u003cli>파일 이름은 \u003ccode>학번_이름_유형.py\u003c/code> 형식을 지키세요. 템플릿에 이미 맞게 들어 있으니 바꾸지 마세요.\u003c/li>\n\u003cli>\u003cstrong>반드시 \u003ccode>TODO\u003c/code>로 표시된 입력란만 수정하세요.\u003c/strong> 그 외의 상단 설정(\u003ccode>STUDENT_ID\u003c/code>, \u003ccode>STUDENT_NAME\u003c/code>, \u003ccode>PLANT_PROFILE\u003c/code> 등)과 코어 클래스·함수는 절대 건드리지 마세요.\u003c/li>\n\u003cli>\u003ccode>TODO\u003c/code> 빈칸(\u003ccode>None\u003c/code>, 0 행렬)을 채우지 않은 템플릿은 \u003cstrong>ERROR\u003c/strong>로 처리됩니다.\u003c/li>\n\u003cli>다른 사람의 템플릿을 복사해 쓰면 비고에 \"타 학번 파일 복사 의심\"이 표시되고, 아래의 본인 물리 파라미터와 달라 점수도 잘 나오지 않습니다. 제출물끼리 유사도 검사도 합니다.\u003c/li>\n\u003c/ul>\n\n\u003ch2>2. 내 물리 파라미터\u003c/h2>\n\u003cp>채점은 학번마다 다른 \u003cstrong>본인 파라미터\u003c/strong>의 도립 진자로 합니다. 제어기는 이 값을 기준으로 설계해야 합니다.\u003c/p>\n\u003ctable>\n\u003ctr>\u003cth>M (카트 질량)\u003c/th>\u003cth>m (진자 질량)\u003c/th>\u003cth>b (카트 마찰)\u003c/th>\u003cth>l (질량중심 거리)\u003c/th>\u003cth>I (관성모멘트)\u003c/th>\u003c/tr>\n\u003ctr>\u003ctd>{{M}} kg\u003c/td>\u003ctd>{{m}} kg\u003c/td>\u003ctd>{{b}} N·s/m\u003c/td>\u003ctd>{{l}} m\u003c/td>\u003ctd>{{I}} kg·m²\u003c/td>\u003c/tr>\n\u003c/table>\n\n\u003ch2>3. 시뮬레이션 조건\u003c/h2>\n\u003cul>\n\u003cli>상태 \u003ccode>[x, x_dot, theta, theta_dot]\u003c/code> = 카트 위치(m, 오른쪽 +), 속도(m/s), 진자 각도(\u003cstrong>rad, 수직 위가 0, 시계 방향이 +\u003c/strong>), 각속도(rad/s).\u003c/li>\n\u003cli>제어기는 0.01초마다 한 번 호출되고, 출력은 카트에 가하는 힘(N)입니다. 힘은 \u003cstrong>±20 N에서 잘립니다(포화)\u003c/strong>.\u003c/li>\n\u003cli>시나리오마다 8초를 시뮬레이션합니다.\u003c/li>\n\u003cli>진자가 \u003cstrong>65° 넘게 기울거나\u003c/strong> 카트가 \u003cstrong>±1.2 m 트랙을 벗어나면\u003c/strong> 그 시나리오는 즉시 중단되고 \u003cstrong>0점\u003c/strong>입니다.\u003c/li>\n\u003cli>제어기가 NaN/Inf를 출력하거나 예외가 나면 그 시나리오는 0점입니다.\u003c/li>\n\u003c/ul>\n\n\u003ch2>4. 3개 시나리오와 배점 (총 100점)\u003c/h2>\n\u003ctable>\n\u003ctr>\u003cth>시나리오\u003c/th>\u003cth>상황\u003c/th>\u003cth>배점\u003c/th>\u003c/tr>\n\u003ctr>\u003ctd>S1 초기 각도 복원\u003c/td>\u003ctd>진자가 +15° 기울어진 채 시작, 목표 위치 0 m\u003c/td>\u003ctd>35점\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>S2 스텝 위치 추종\u003c/td>\u003ctd>진자는 똑바로, 목표 위치가 +0.5 m\u003c/td>\u003ctd>35점\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>S3 충격 외란 제거\u003c/td>\u003ctd>t=2.0초에 +12 N 힘이 0.1초 동안 가해짐\u003c/td>\u003ctd>30점\u003c/td>\u003c/tr>\n\u003c/table>\n\n\u003ch2>5. 시나리오 점수는 이렇게 계산됩니다\u003c/h2>\n\u003cp>한 시나리오의 점수 = \u003cstrong>기본 40%\u003c/strong> + \u003cstrong>정착시간 점수 최대 40%\u003c/strong> + \u003cstrong>정상상태 오차 점수 최대 20%\u003c/strong>. 실패(전도·이탈·오류)하면 0점입니다.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>정착시간 Ts\u003c/strong>: 진자 각도가 ±1° 이내이고 카트 위치 오차가 ±0.02 m 이내인 상태에 \u003cem>마지막으로\u003c/em> 들어간 시각입니다. S3은 외란이 들어온 2.0초부터 잽니다. 8초 안에 들어가지 못하면 Ts = ∞입니다.\u003c/li>\n\u003cli>\u003cstrong>정상상태 오차\u003c/strong>(8초 끝 시점): 위치 오차 ≤ 0.02 m이고 시뮬레이션 중 최대 각도 ≤ 20°이면 20% 전부, 위치 오차 ≤ 0.05 m이면 10%, 위치 오차 ≤ 0.10 m이고 각도 오차 ≤ 2°이면 5%를 받습니다.\u003c/li>\n\u003c/ul>\n\u003cp>정착시간(Ts)별 시나리오 점수 (정상상태 오차 20%를 모두 받은 경우):\u003c/p>\n\u003ctable>\n\u003ctr>\u003cth>정착시간 Ts\u003c/th>\u003cth>S1·S2 (35점 만점)\u003c/th>\u003cth>S3 (30점 만점)\u003c/th>\u003c/tr>\n\u003ctr>\u003ctd>3.0초 이하\u003c/td>\u003ctd>35.0점\u003c/td>\u003ctd>30.0점\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>4.0초\u003c/td>\u003ctd>32.2점\u003c/td>\u003ctd>27.6점\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>5.0초\u003c/td>\u003ctd>29.4점\u003c/td>\u003ctd>25.2점\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>6.0초\u003c/td>\u003ctd>26.9점\u003c/td>\u003ctd>23.1점\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>7.0초\u003c/td>\u003ctd>24.5점\u003c/td>\u003ctd>21.0점\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>8.0초\u003c/td>\u003ctd>22.4점\u003c/td>\u003ctd>19.2점\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>8초 안에 못 들어감 (Ts = ∞)\u003c/td>\u003ctd>21.0점 + 오차 점수 (최대 2.1점)\u003c/td>\u003ctd>18.0점 + 오차 점수 (최대 1.8점)\u003c/td>\u003c/tr>\n\u003c/table>\n\u003cp class=\"small\">Ts가 3초 이하이면 정착시간 점수가 전부, 3~5초는 부분, 5~8초는 더 적게 들어갑니다. (표의 마지막 줄은 기본 40%와 정상상태 오차 20%를 합친 값입니다.)\u003c/p>\n\u003cdiv class=\"box\">핵심: \u003cstrong>Ts를 3초 이내로 줄이고\u003c/strong>, 8초 끝에 위치 오차를 0.02 m 이내로 만들고, 최대 각도를 20° 이하로 유지하면 만점입니다. 오버슈트가 커서 각도가 20°를 넘으면 정상상태 오차 점수가 절반으로 줄 수 있습니다.\u003c/div>\n\n\u003ch2>6. 총점, 학점, 판정\u003c/h2>\n\u003ctable>\n\u003ctr>\u003cth>총점\u003c/th>\u003cth>95 이상\u003c/th>\u003cth>90\u003c/th>\u003cth>85\u003c/th>\u003cth>80\u003c/th>\u003cth>70\u003c/th>\u003cth>60\u003c/th>\u003cth>60 미만\u003c/th>\u003c/tr>\n\u003ctr>\u003cth>학점\u003c/th>\u003ctd>A+\u003c/td>\u003ctd>A0\u003c/td>\u003ctd>B+\u003c/td>\u003ctd>B0\u003c/td>\u003ctd>C+\u003c/td>\u003ctd>C0\u003c/td>\u003ctd>F\u003c/td>\u003c/tr>\n\u003c/table>\n\u003ctable>\n\u003ctr>\u003cth>판정\u003c/th>\u003cth>조건\u003c/th>\u003c/tr>\n\u003ctr>\u003ctd>PASS\u003c/td>\u003ctd>80점 이상이고 아래 경고 조건이 없음\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>WARN\u003c/td>\u003ctd>70~80점 미만, 또는 70점 이상이지만 일부 시나리오가 실패하거나 기준(Ts ≤ 6.5초, 위치 오차 ≤ 0.03 m, 각도 오차 ≤ 1.5°)에 못 미침, 또는 각도 부호를 자동 보정해서 채점함\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>FAIL\u003c/td>\u003ctd>70점 미만, 또는 제어기가 NaN/Inf를 출력\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>TIMEOUT\u003c/td>\u003ctd>파일 하나를 제한시간(기본 30초) 안에 채점하지 못함 (보통 무한 루프나 매 스텝의 무거운 계산)\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>ERROR\u003c/td>\u003ctd>문법 오류, 로드 실패, 빈칸 템플릿, 실행 중 예외, 금지된 코드 사용\u003c/td>\u003c/tr>\n\u003c/table>\n\u003cdiv class=\"box warn\">\u003cstrong>각도 부호\u003c/strong>: 진자 각도는 시계 방향이 +입니다. 부호를 반대로 설계한 제어기는 프로그램이 자동으로 뒤집어 채점해 주지만 \u003cstrong>WARN\u003c/strong>이 붙습니다. 처음부터 부호를 맞춰 설계하세요.\u003c/div>\n\n\u003ch2>7. 이런 코드는 막힙니다 (ERROR)\u003c/h2>\n\u003cp>채점 PC를 보호하려고 아래 코드는 실행하기 전에 막고 \u003ccode>보안 차단\u003c/code>으로 기록합니다.\u003c/p>\n\u003cul>\n\u003cli>모듈: \u003ccode>subprocess\u003c/code>, \u003ccode>socket\u003c/code>, \u003ccode>urllib\u003c/code>, \u003ccode>http\u003c/code>, \u003ccode>shutil\u003c/code>, \u003ccode>ctypes\u003c/code>, \u003ccode>multiprocessing\u003c/code> 등 시스템·네트워크 관련\u003c/li>\n\u003cli>함수: \u003ccode>eval\u003c/code>, \u003ccode>exec\u003c/code>, \u003ccode>compile\u003c/code>, \u003ccode>__import__\u003c/code>, \u003ccode>os.system\u003c/code>, \u003ccode>os.remove\u003c/code> 등\u003c/li>\n\u003cli>파일 쓰기(\u003ccode>open(..., \"w\")\u003c/code> 등)\u003c/li>\n\u003cli>\u003ccode>input()\u003c/code>은 입력을 받을 수 없어 ERROR가 됩니다. \u003ccode>plt.show()\u003c/code>는 채점 중 창이 뜨지 않습니다.\u003c/li>\n\u003c/ul>\n\u003cp>제어기에는 \u003ccode>numpy\u003c/code>만 있으면 충분합니다.\u003c/p>\n\n\u003ch2>8. 점수를 잃는 흔한 이유\u003c/h2>\n\u003ctable>\n\u003ctr>\u003cth>증상\u003c/th>\u003cth>점검할 것\u003c/th>\u003c/tr>\n\u003ctr>\u003ctd>S3만 0점 (트랙 이탈)\u003c/td>\u003ctd>외란 뒤 카트가 너무 멀리 밀려납니다. 위치·속도 게인을 키우거나 극점을 더 느리게 잡아 보세요. ±20 N 포화도 생각하세요.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>모든 시나리오에서 금방 쓰러짐\u003c/td>\u003ctd>각도 부호, 게인 부호, 단위(도 대신 rad)를 확인하세요.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>Ts가 길어 점수가 낮음\u003c/td>\u003ctd>희망 극점이 너무 느립니다. 너무 빠르게 잡으면 힘이 ±20 N에 포화되니 균형을 맞추세요.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>TIMEOUT\u003c/td>\u003ctd>게인 계산(극점 배치, 리카티)은 \u003ccode>__init__\u003c/code>에서 한 번만 하고, \u003ccode>compute_control\u003c/code>에서는 곱셈·덧셈만 하세요.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>ERROR\u003c/td>\u003ctd>\u003ccode>TODO\u003c/code> 빈칸 미입력 여부, \u003cstrong>\u003ccode>TODO\u003c/code> 외의 코어 코드·상단 설정을 실수로 수정했는지 여부\u003c/strong>, 행렬 크기(A는 4×4, B는 4×1), 오타, 금지 코드 사용 여부를 확인하세요.\u003c/td>\u003c/tr>\n\u003c/table>\n\n\u003ch2>9. 제출 전 점검표\u003c/h2>\n\u003cul>\n\u003cli>□ 파일 3개 모두 \u003cstrong>\u003ccode>TODO\u003c/code>로 표시된 빈칸만\u003c/strong> 직접 유도한 값으로 채웠다\u003c/li>\n\u003cli>□ \u003cstrong>\u003ccode>TODO\u003c/code> 영역 외의 코드\u003c/strong>(상단 학생 정보·물리 파라미터, 코어 클래스·함수 등)는 단 한 줄도 수정하지 않았다\u003c/li>\n\u003cli>□ 설계에 위 \"내 물리 파라미터\"를 썼다 (다른 사람의 값이나 교재 예제 값이 아님)\u003c/li>\n\u003cli>□ 파일 이름이 \u003ccode>{{SID}}_{{SNAME}}_유형.py\u003c/code> 형식이다\u003c/li>\n\u003cli>□ 금지된 모듈·함수를 쓰지 않았다\u003c/li>\n\u003c/ul>\n\u003cp class=\"small\">이 가이드는 템플릿 생성기가 {{SID}} {{SNAME}} 학번·성명으로 만든 것입니다.\u003c/p>\n\u003c/body>\n\u003c/html>\n"/*GUIDE_END*/;
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function buildGuide(sid, sname, p, files) {
+    var values = {
+      SID: sid, SNAME: sname,
+      M: p.M.toFixed(2), m: p.m.toFixed(3), b: p.b.toFixed(2), l: p.l.toFixed(3), I: p.I.toFixed(5),
+      FILE_SS: files.ss.name, FILE_RL: files.rl.name, FILE_FREQ: files.freq.name
+    };
+    return GUIDE_SOURCE.replace(/\{\{([A-Za-z_]+)\}\}/g, function (all, key) {
+      return Object.prototype.hasOwnProperty.call(values, key) ? escapeHtml(values[key]) : all;
+    });
+  }
+
+  // Expose pure helpers for Node.js verification when loaded in non-DOM test environment
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = {
+      PERSONALIZED_VERSION: PERSONALIZED_VERSION,
+      utf8Bytes: utf8Bytes,
+      sha256Bytes: sha256Bytes,
+      personalizedParamsForStudent: personalizedParamsForStudent,
+      buildZip: buildZip,
+      generateTemplates: generateTemplates,
+      buildGuide: buildGuide,
+      GUIDE_FILE_NAME: GUIDE_FILE_NAME
+    };
+    return;
+  }
+
+  // Browser DOM wiring
+  var state = { sid: "", sname: "", params: null, files: null, activeTab: "ss" };
+  var elSid = document.getElementById("studentId");
+  var elName = document.getElementById("studentName");
+  var elErr = document.getElementById("errBox");
+  var elOk = document.getElementById("okBox");
+  var elResult = document.getElementById("resultArea");
+  var elParamGrid = document.getElementById("paramGrid");
+  var elBadgeToken = document.getElementById("badgeToken");
+  var elFilePreview = document.getElementById("fileNamesPreview");
+  var elCodePreview = document.getElementById("codePreview");
+
+  function showError(msg) {
+    elOk.textContent = "";
+    elOk.style.display = "none";
+    elErr.textContent = msg;
+    elErr.style.display = "block";
+  }
+
+  function clearError() {
+    elErr.textContent = "";
+    elErr.style.display = "none";
+  }
+
+  function showSuccess(msg) {
+    elOk.textContent = msg;
+    elOk.style.display = "block";
+  }
+
+  function triggerDownload(filename, data, mime) {
+    var blob = new Blob([data], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function renderResult() {
+    var p = state.params;
+    var files = state.files;
+    elBadgeToken.textContent = "PLANT_TOKEN: " + p.token;
+    var items = [
+      ["카트 질량 M", p.M.toFixed(2) + " kg"],
+      ["진자 질량 m", p.m.toFixed(3) + " kg"],
+      ["카트 마찰 b", p.b.toFixed(2) + " N·s/m"],
+      ["질량중심 거리 l", p.l.toFixed(3) + " m (전체 2l=" + (2 * p.l).toFixed(3) + "m)"],
+      ["관성모멘트 I", p.I.toFixed(5) + " kg·m²"],
+      ["축 감쇠 dp / g", "0.002 / 9.81"]
+    ];
+    elParamGrid.innerHTML = "";
+    for (var i = 0; i < items.length; i++) {
+      var box = document.createElement("div");
+      box.className = "param-item";
+      var lbl = document.createElement("div");
+      lbl.className = "param-label";
+      lbl.textContent = items[i][0];
+      var val = document.createElement("div");
+      val.className = "param-val";
+      val.textContent = items[i][1];
+      box.appendChild(lbl);
+      box.appendChild(val);
+      elParamGrid.appendChild(box);
+    }
+    elFilePreview.textContent = files.ss.name + ", " + files.rl.name + ", " + files.freq.name + " (채점 가이드: " + files.guide.name + ")";
+    elCodePreview.textContent = files[state.activeTab].content;
+    elResult.classList.remove("hidden");
+  }
+
+  function downloadZip() {
+    if (!state.files) return null;
+    var zipBytes = buildZip([state.files.ss, state.files.rl, state.files.freq, state.files.guide]);
+    var zipName = state.sid + "_" + state.sname + "_제어기템플릿_3종_채점가이드.zip";
+    triggerDownload(zipName, zipBytes, "application/zip");
+    return zipName;
+  }
+
+  function handleGenerate() {
+    clearError();
+    var sid = elSid.value.trim();
+    var sname = elName.value.trim();
+    if (!/^\d{5,12}$/.test(sid)) {
+      showError("학번은 숫자 5~12자리로 정확히 입력해 주세요. (예: 20261001)");
+      return;
+    }
+    if (!sname) {
+      showError("성명을 입력해 주세요.");
+      return;
+    }
+    if (/[\\/:*?"<>|_\s]/.test(sname)) {
+      showError("성명에는 공백, 밑줄(_), 파일명 금지문자(\\/:*?\"<>|)를 포함할 수 없습니다.");
+      return;
+    }
+    state.sid = sid;
+    state.sname = sname;
+    state.params = personalizedParamsForStudent(sid);
+    state.files = generateTemplates(sid, sname, state.params);
+    renderResult();
+    var zipName = downloadZip();
+    showSuccess("템플릿 3종과 채점 가이드(" + zipName + ") 다운로드가 시작되었습니다. 다시 받으려면 아래 버튼을 이용하세요.");
+  }
+
+  document.getElementById("btnGenerate").addEventListener("click", handleGenerate);
+  elSid.addEventListener("keydown", function (e) { if (e.key === "Enter") handleGenerate(); });
+  elName.addEventListener("keydown", function (e) { if (e.key === "Enter") handleGenerate(); });
+
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  for (var i = 0; i < tabBtns.length; i++) {
+    tabBtns[i].addEventListener("click", function () {
+      state.activeTab = this.getAttribute("data-key");
+      for (var j = 0; j < tabBtns.length; j++) tabBtns[j].classList.remove("active");
+      this.classList.add("active");
+      if (state.files) elCodePreview.textContent = state.files[state.activeTab].content;
+    });
+  }
+
+  document.getElementById("btnDlSS").addEventListener("click", function () {
+    if (state.files) triggerDownload(state.files.ss.name, state.files.ss.content, "text/x-python;charset=utf-8");
+  });
+  document.getElementById("btnDlRL").addEventListener("click", function () {
+    if (state.files) triggerDownload(state.files.rl.name, state.files.rl.content, "text/x-python;charset=utf-8");
+  });
+  document.getElementById("btnDlFreq").addEventListener("click", function () {
+    if (state.files) triggerDownload(state.files.freq.name, state.files.freq.content, "text/x-python;charset=utf-8");
+  });
+  document.getElementById("btnDlGuide").addEventListener("click", function () {
+    if (state.files) triggerDownload(state.files.guide.name, state.files.guide.content, "text/html;charset=utf-8");
+  });
+  document.getElementById("btnDownloadZip").addEventListener("click", function () {
+    downloadZip();
+  });
+
+  document.getElementById("btnCopyParams").addEventListener("click", function () {
+    if (!state.params) return;
+    var p = state.params;
+    var text = [
+      "학번: " + state.sid + " / 성명: " + state.sname,
+      "PLANT_TOKEN: " + p.token + " (" + p.version + ")",
+      "M=" + p.M.toFixed(2) + " kg, m=" + p.m.toFixed(3) + " kg, b=" + p.b.toFixed(2) + " N*s/m",
+      "l=" + p.l.toFixed(3) + " m (2l=" + (2 * p.l).toFixed(3) + " m), I=" + p.I.toFixed(5) + " kg*m^2, dp=0.002, g=9.81"
+    ].join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(function () {});
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    var btn = document.getElementById("btnCopyParams");
+    var orig = btn.textContent;
+    btn.textContent = "복사 완료!";
+    setTimeout(function () { btn.textContent = orig; }, 1500);
+  });
+})();
+</script>
+</body>
+</html>
